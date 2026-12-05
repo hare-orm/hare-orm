@@ -22,6 +22,13 @@ renames that section to its version and date.
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-05
+
+### Fixed
+
+- Initialize relations that supply composite primary key columns before dependent relations, so
+  self-referencing foreign keys get every column in the key.
+
 ## [0.13.0] - 2026-11-21
 
 ### Breaking changes
@@ -351,7 +358,8 @@ Wheels with the Rust extension are built for Linux (glibc and musl), macOS and W
 - **Documentation** in English and Russian, and benchmarks against SQLAlchemy, Tortoise ORM,
   yara-orm and Django - see [Benchmarks](https://hare-orm.github.io/hare-orm/benchmarks/).
 
-[Unreleased]: https://github.com/hare-orm/hare-orm/compare/v0.13.0...dev
+[Unreleased]: https://github.com/hare-orm/hare-orm/compare/v0.13.1...dev
+[0.13.1]: https://github.com/hare-orm/hare-orm/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/hare-orm/hare-orm/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/hare-orm/hare-orm/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/hare-orm/hare-orm/compare/v0.10.0...v0.11.0
