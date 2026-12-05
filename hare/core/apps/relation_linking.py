@@ -674,11 +674,21 @@ class RelationLinking:
         primary_key_one_to_one_fields = [field for field in one_to_one_fields if target_binding.fields_map[field].pk]
         for field in primary_key_one_to_one_fields:
             RelationLinking.init_foreign_key_or_one_to_one_field(apps, target_model, field, is_one_to_one=True)
-        for field in sorted(target_binding.foreign_key_fields):
-            RelationLinking.init_foreign_key_or_one_to_one_field(apps, target_model, field)
-        for field in one_to_one_fields:
-            if field not in primary_key_one_to_one_fields:
-                RelationLinking.init_foreign_key_or_one_to_one_field(apps, target_model, field, is_one_to_one=True)
+        primary_key_relations = {
+            PrimaryKeyDeclaration.get_component_name(target_binding.fields_map, component)
+            for component in target_binding.primary_key_attribute_names
+        }
+        relation_fields = [
+            *((field, False) for field in sorted(target_binding.foreign_key_fields)),
+            *((field, True) for field in one_to_one_fields if field not in primary_key_one_to_one_fields),
+        ]
+        for field, is_one_to_one in sorted(
+            relation_fields,
+            key=lambda relation: relation[0] not in primary_key_relations,
+        ):
+            RelationLinking.init_foreign_key_or_one_to_one_field(
+                apps, target_model, field, is_one_to_one=is_one_to_one
+            )
 
     @staticmethod
     def find_many_to_many_through_foreign_key(

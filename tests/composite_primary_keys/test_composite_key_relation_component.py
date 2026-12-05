@@ -28,6 +28,46 @@ MODULES = ["tests.composite_primary_keys.composite_key_relation_models"]
 
 @pytest.mark.database_independent
 @pytest.mark.asyncio
+async def test_key_columns_exist_before_binding_a_self_reference():
+    class ReportForm(Model):
+        id = fields.IntField()
+        version = fields.IntField()
+        pk = CompositePrimaryKey("id", "version")
+
+    class ReportFormField(Model):
+        id = fields.IntField()
+        version = fields.IntField()
+        report_form = fields.ForeignKeyField("live.ReportForm")
+        parent = fields.ForeignKeyField("live.ReportFormField", null=True)
+        pk = CompositePrimaryKey("id", "version", "report_form_id")
+
+    class ReportField(Model):
+        form_field = fields.ForeignKeyField("live.ReportFormField")
+
+    module = ModuleType("runtime_report_form_fields")
+    module.__models__ = [ReportField, ReportFormField, ReportForm]
+    async with HareContext() as context:
+        await context.init(
+            {"connections": {"default": "sqlite+aiosqlite://:memory:"}, "apps": {"live": {"models": [module]}}},
+            connect=False,
+        )
+        form_field_binding = context.apps.get_binding(ReportFormField)
+        report_field_binding = context.apps.get_binding(ReportField)
+        primary_key = ("id", "version", "report_form_id")
+        parent_columns = ("parent_id", "parent_version", "parent_report_form_id")
+        report_columns = ("form_field_id", "form_field_version", "form_field_report_form_id")
+
+        assert form_field_binding.primary_key_attribute_names == primary_key
+        assert form_field_binding.fields_map["parent"].to_field_names == primary_key
+        assert form_field_binding.fields_map["parent"].source_fields == parent_columns
+        assert report_field_binding.fields_map["form_field"].to_field_names == primary_key
+        assert report_field_binding.fields_map["form_field"].source_fields == report_columns
+        assert set(parent_columns) <= form_field_binding.fields_db_projection.keys()
+        assert set(report_columns) <= report_field_binding.fields_db_projection.keys()
+
+
+@pytest.mark.database_independent
+@pytest.mark.asyncio
 async def test_a_primary_key_shadow_column_must_exist_after_binding():
     class Owner(Model):
         id = fields.IntField(primary_key=True, generated=False)
