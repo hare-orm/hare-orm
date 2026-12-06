@@ -22,6 +22,13 @@
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-05
+
+### Fixed
+
+- Связи, создающие колонки составного первичного ключа, теперь инициализируются раньше зависимых
+  связей. Благодаря этому внешние ключи, ссылающиеся на ту же модель, получают все колонки ключа.
+
 ## [0.13.0] - 2026-11-21
 
 ### Breaking changes
@@ -356,7 +363,8 @@
 - **Документация** на английском и русском и бенчмарки против SQLAlchemy, Tortoise ORM, yara-orm и
   Django — см. [Бенчмарки](https://hare-orm.github.io/hare-orm/ru/benchmarks/).
 
-[Unreleased]: https://github.com/hare-orm/hare-orm/compare/v0.13.0...dev
+[Unreleased]: https://github.com/hare-orm/hare-orm/compare/v0.13.1...dev
+[0.13.1]: https://github.com/hare-orm/hare-orm/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/hare-orm/hare-orm/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/hare-orm/hare-orm/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/hare-orm/hare-orm/compare/v0.10.0...v0.11.0
